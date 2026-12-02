@@ -1,0 +1,10 @@
+{
+  "label_mm": [
+    40,
+    12
+  ],
+  "labels": [
+    {"id": "brand", "type": "brand", "title": "THE BLACK AGENCY", "sub": "INTELLIGENT SYSTEMS"},
+    {"id": "property", "type": "property", "title": "PROPERTY OF", "sub": "THE BLACK AGENCY"}
+  ]
+}

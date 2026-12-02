@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TBA Label Studio
+Comment=Design and print labels on a NIIMBOT D110
+Exec=tba-label-studio
+Icon=io.github.wezzside.TbaLabelStudio
+Categories=Office;
+Keywords=label;niimbot;print;barcode;qr;asset;
+StartupNotify=true

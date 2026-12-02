@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBA Label Studio</title>
+<style>
+  /* Black Agency dark: near-black surfaces, white type, one accent. Keep in step with app.py. */
+  :root { --bg:#0a0a0a; --stage:#050505; --panel:#101010; --card:#161616; --line:#2a2a2a; --control:#1e1e1e;
+          --text:#f5f5f5; --dim:#8a8a8a; --accent:#ffd400; --bad:#ff6b5e; --ok:#6fd08c; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:15px; font-weight:800; letter-spacing:.22em; }
+  header span { flex:1; color:var(--dim); font-size:13px; }
+  .stage { background:var(--stage); border-bottom:1px solid var(--line); height:300px; padding:28px 24px 14px;
+           display:flex; flex-direction:column; align-items:center; }
+  .tape { margin:auto; background:#fff; padding:14px 18px; border-radius:3px; box-shadow:0 10px 34px rgba(0,0,0,.7); max-width:100%; }
+  .tape[hidden] { display:none; }
+  img { image-rendering:pixelated; display:block; max-width:100%; }
+  #status { margin:auto 0 0; min-height:1.45em; font-size:14px; color:var(--dim); text-align:center; }
+  #status.bad { color:var(--bad); } #status.ok { color:var(--ok); }
+  main { flex:1; display:grid; grid-template-columns:440px 1fr; }
+  .editor { background:var(--panel); border-right:1px solid var(--line); padding:22px; }
+  .library { padding:22px; min-width:0; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; } .editor { border-right:0; border-bottom:1px solid var(--line); } }
+  h2 { margin:0 0 12px; font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
+  label { display:block; margin-bottom:12px; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); }
+  input, select { display:block; width:100%; margin-top:4px; font:inherit; font-size:15px; font-weight:400; letter-spacing:0; text-transform:none;
+                  color:var(--text); background:var(--control); border:1px solid var(--line); border-radius:4px; padding:8px 10px; }
+  button { font:inherit; font-weight:600; color:var(--text); background:var(--control); border:1px solid var(--line); border-radius:4px; padding:7px 13px; cursor:pointer; }
+  button:hover { border-color:#555; }
+  button:disabled { opacity:.5; cursor:wait; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .tabs .on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .primary { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  .primary:hover { background:#ffe14d; border-color:#ffe14d; }
+  #print { font-weight:800; letter-spacing:.16em; padding:8px 22px; }
+  .row { display:flex; gap:8px; align-items:end; }
+  .row > label { flex:1; }
+  .row > button { margin-bottom:12px; white-space:nowrap; }
+  .actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+  .actions input { width:64px; margin:0; }
+  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .head h2 { margin:0; }
+  #grid { display:flex; flex-wrap:wrap; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:8px; width:352px; max-width:100%; }
+  .card.sel { border-color:var(--accent); }
+  .card .thumb { display:block; width:100%; padding:6px; background:#fff; border:0; border-radius:2px; }
+  .card .thumb:hover { outline:2px solid var(--accent); }
+  .card div { display:flex; gap:6px; margin-top:8px; align-items:center; }
+  .card code { flex:1; color:#b5b5b5; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card div button { padding:4px 11px; font-size:13px; }
+  dialog { width:440px; max-width:calc(100vw - 32px); background:#141414; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:20px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  #found { display:grid; gap:6px; margin-bottom:10px; }
+  #found button { text-align:left; }
+  #note { margin:0 0 14px; min-height:1.45em; font-size:13px; color:var(--dim); }
+  .end { display:flex; justify-content:flex-end; gap:8px; }
+</style>
+
+<header><h1>TBA LABEL STUDIO</h1><span id="info"></span><button id="printer">Printer</button></header>
+<div class="stage">
+  <div class="tape" id="tape" hidden><img id="preview" alt="Label preview"></div>
+  <p id="status" role="status"></p>
+</div>
+<main>
+  <section class="editor">
+    <h2 id="mode">New label</h2>
+    <label>Start from a template<select id="templates"></select></label>
+    <div class="tabs" id="tabs"></div>
+    <form id="form" autocomplete="off"></form>
+    <div class="actions">
+      <button class="primary" id="print">PRINT</button>
+      <input id="copies" type="number" min="1" max="20" value="1" aria-label="Copies">
+      <button id="save">Save to set</button>
+      <button id="new">New</button>
+    </div>
+  </section>
+  <section class="library">
+    <div class="head"><h2>Saved labels</h2><button id="all">Print all</button></div>
+    <div id="grid"></div>
+  </section>
+</main>
+<datalist id="models"></datalist>
+<dialog id="dialog">
+  <h2>Printer</h2>
+  <label>Connection<select id="conn"><option value="bluetooth">Bluetooth</option><option value="usb">USB</option></select></label>
+  <div class="row">
+    <label>Address<input id="addr" placeholder="AA:BB:CC:DD:EE:FF or /dev/ttyACM0"></label>
+    <button id="scan" type="button">Scan</button>
+  </div>
+  <div id="found"></div>
+  <p id="note"></p>
+  <div class="end"><button id="cancel" type="button">Cancel</button><button class="primary" id="use" type="button">Use this printer</button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+let S = { labels: [], kinds: [] }, type = 'asset', editing = null, previewUrl = null, timer = null;
+
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.headers.get('Content-Type') === 'image/png') return r.blob();
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+function say(msg, cls = '') { $('status').textContent = msg; $('status').className = cls; }
+function defaults() { return S.ui.defaults[type]; }
+function spec() {
+  const s = { type };
+  if (editing) s.id = editing;
+  for (const el of $('form').elements) if (el.name && el.name !== 'kind') s[el.name] = el.value;
+  return s;
+}
+function showInfo() {
+  $('info').textContent = `${S.label_mm.join(' × ')} mm · ` + (S.printer.addr ? `D110 at ${S.printer.addr}` : 'no printer set');
+}
+
+function buildForm(values = {}) {
+  $('tabs').replaceChildren(...Object.entries(S.ui.types).map(([k, v]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = v; b.className = k === type ? 'on' : '';
+    b.onclick = () => { type = k; editing = null; buildForm(defaults()); };
+    return b;
+  }));
+  $('form').replaceChildren(...S.ui.forms[type].map(([name, text]) => {
+    const l = document.createElement('label'); l.textContent = text;
+    let el;
+    if (name === 'kind') {
+      el = document.createElement('select');
+      el.append(new Option('Detect from name', ''), ...S.kinds.map(k => new Option(`${k.label} (${k.code})`, k.key)));
+    } else {
+      el = document.createElement('input'); el.maxLength = name === 'data' ? 200 : 60; el.value = values[name] || '';
+      if (name === 'ean') el.inputMode = 'numeric';
+      if (name === 'name' && type === 'asset') el.setAttribute('list', 'models');   // suggest known device models
+    }
+    el.name = name; l.append(el);
+    if (name !== 'tag') return l;
+    const row = document.createElement('div'); row.className = 'row';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Next free ID';
+    b.onclick = () => suggest(true);
+    row.append(l, b); return row;
+  }));
+  $('mode').textContent = editing ? `Editing ${editing}` : 'New label';
+  $('form').elements[0].focus();
+  say(''); renderGrid(); preview();
+}
+
+// Fill the asset ID and role from the device name; never overwrite what was typed unless asked.
+async function suggest(force) {
+  const f = $('form').elements;
+  try {
+    const r = await post('/api/suggest', { name: f.name.value, kind: f.kind.value });
+    if (r.kind) {
+      if (force || !f.tag.value || f.tag.dataset.auto) { f.tag.value = r.tag; f.tag.dataset.auto = 1; }
+      if (!f.role.value || f.role.dataset.auto) { f.role.value = r.role; f.role.dataset.auto = 1; }
+      say('');
+    }
+    await preview();
+    if (!r.kind && force) say('Type not recognised from the name: choose a device type.', 'bad');
+  } catch (e) { say(e.message, 'bad'); }
+}
+
+async function preview() {
+  try {
+    const blob = await post('/api/preview', spec());
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    $('preview').src = previewUrl = URL.createObjectURL(blob);
+    $('preview').width = S.label_mm[0] * 16;                 // twice the print size
+    if (!$('status').className) say('');
+  } catch (e) { $('tape').hidden = true; say(e.message); return; }   // incomplete form: a hint, not an error
+  $('tape').hidden = false;
+}
+
+function renderGrid() {
+  $('grid').replaceChildren(...S.labels.map(s => {
+    const c = document.createElement('div'); c.className = 'card' + (s.id === editing ? ' sel' : '');
+    const t = document.createElement('button'); t.className = 'thumb'; t.title = `Edit ${s.id}`;
+    const img = new Image(); img.src = `/api/label/${encodeURIComponent(s.id)}.png?${Date.now()}`; img.alt = s.id;
+    t.append(img); t.onclick = () => { type = s.type; editing = s.id; buildForm(s); };
+    const row = document.createElement('div'), id = document.createElement('code'); id.textContent = s.id;
+    const p = document.createElement('button'); p.textContent = 'Print'; p.onclick = () => print({ ids: [s.id] }, p);
+    const d = document.createElement('button'); d.textContent = '✕'; d.title = `Delete ${s.id}`;
+    d.onclick = async () => {
+      if (!confirm(`Delete ${s.id}?`)) return;
+      S = await post('/api/delete', { id: s.id });
+      if (editing === s.id) editing = null;
+      buildForm(editing ? spec() : defaults());
+    };
+    row.append(id, p, d); c.append(t, row); return c;
+  }));
+}
+
+async function print(body, btn) {
+  btn.disabled = true; say('Printing…');
+  try {
+    const r = await post('/api/print', { ...body, copies: +$('copies').value || 1 });
+    say(`Sent ${r.printed} label${r.printed > 1 ? 's' : ''} to the printer.`, 'ok');
+  } catch (e) { say(e.message, 'bad'); }
+  btn.disabled = false;
+}
+
+$('form').addEventListener('input', e => {
+  delete e.target.dataset.auto;
+  clearTimeout(timer);
+  timer = setTimeout(() => type === 'asset' && ['name', 'kind'].includes(e.target.name) && !editing ? suggest(false) : preview(), 200);
+});
+$('form').addEventListener('submit', e => { e.preventDefault(); $('print').click(); });
+$('print').onclick = () => print({ spec: spec() }, $('print'));
+$('all').onclick = () => confirm(`Print all ${S.labels.length} saved labels?`) && print({ ids: S.labels.map(s => s.id) }, $('all'));
+$('new').onclick = () => { editing = null; buildForm(defaults()); };
+$('save').onclick = async () => {
+  try {
+    const r = await post('/api/save', spec());
+    S = r; editing = r.id; buildForm(S.labels.find(s => s.id === r.id));
+    say(`Saved as ${r.id}.`, 'ok');
+  } catch (e) { say(e.message, 'bad'); }
+};
+$('templates').onchange = e => {
+  const [group, i] = e.target.value.split('|'); e.target.value = '';
+  const t = S.templates[group][i];
+  type = t.spec.type; editing = null; buildForm(t.spec);
+};
+
+// Printer dialog
+$('printer').onclick = () => {
+  $('conn').value = S.printer.conn || 'bluetooth'; $('addr').value = S.printer.addr || '';
+  $('found').replaceChildren(); $('note').textContent = 'Switch the printer on and close the phone app before scanning.';
+  $('dialog').showModal();
+};
+$('cancel').onclick = () => $('dialog').close();
+$('scan').onclick = async () => {
+  $('scan').disabled = true; $('note').textContent = 'Scanning for about 12 seconds…';
+  try {
+    const { printers } = await post('/api/scan', {});
+    $('note').textContent = printers.length ? '' : 'No D110 found. Is it switched on, and the phone app closed?';
+    $('found').replaceChildren(...printers.map(p => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.textContent = `${p.name} · ${p.addr} · ${p.classic ? 'use this one' : 'BLE'}`;
+      b.onclick = () => { $('addr').value = p.addr; $('conn').value = 'bluetooth'; };
+      return b;
+    }));
+  } catch (e) { $('note').textContent = e.message; }
+  $('scan').disabled = false;
+};
+$('use').onclick = async () => {
+  try { S = await post('/api/printer', { addr: $('addr').value, conn: $('conn').value }); showInfo(); $('dialog').close(); }
+  catch (e) { $('note').textContent = e.message; }
+};
+
+fetch('/api/state').then(r => r.json()).then(s => {
+  S = s; showInfo();
+  $('models').replaceChildren(...s.models.map(m => new Option(m)));
+  $('templates').replaceChildren(new Option('Choose…', ''), ...Object.entries(s.templates).map(([group, list]) => {
+    const g = document.createElement('optgroup'); g.label = group;
+    g.append(...list.map((t, i) => new Option(t.name, `${group}|${i}`))); return g;
+  }));
+  buildForm();
+});
+</script>
+</html>

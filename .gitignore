@@ -1,0 +1,9 @@
+.venv/
+out/
+__pycache__/
+*.log
+*.zip
+/_sheet.png
+/niimbot-tba-kit/
+dist/
+/labels.json

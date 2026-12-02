@@ -1,0 +1,48 @@
+{
+  "Office": [
+    {"name": "Name / desk",        "spec": {"type": "text",     "title": "Alex Jansen", "sub": "Developer"}},
+    {"name": "Room sign",          "spec": {"type": "property", "title": "MEETING ROOM", "sub": "ROOM 1"}},
+    {"name": "Binder / folder",    "spec": {"type": "text",     "title": "INVOICES 2026", "sub": "Finance"}},
+    {"name": "Shelf / drawer",     "spec": {"type": "text",     "title": "PRINTER PAPER A4", "sub": ""}},
+    {"name": "Storage box",        "spec": {"type": "property", "title": "BOX 01", "sub": "ARCHIVE 2025"}},
+    {"name": "Key tag",            "spec": {"type": "text",     "title": "KEY 12", "sub": "Server room"}},
+    {"name": "Mailbox",            "spec": {"type": "property", "title": "MAIL", "sub": "THE BLACK AGENCY"}},
+    {"name": "Property of",        "spec": {"type": "property", "title": "PROPERTY OF", "sub": "THE BLACK AGENCY"}},
+    {"name": "Guest Wi-Fi (QR)",   "spec": {"type": "qr",       "data": "WIFI:T:WPA;S:Guest;P:password;;", "title": "GUEST WIFI", "sub": "Scan to connect"}},
+    {"name": "Link (QR)",          "spec": {"type": "qr",       "data": "https://example.com", "title": "MANUAL", "sub": "Scan to open"}},
+    {"name": "Confidential",       "spec": {"type": "brand",    "title": "CONFIDENTIAL", "sub": "DO NOT COPY"}},
+    {"name": "Out of order",       "spec": {"type": "brand",    "title": "OUT OF ORDER", "sub": "REPORTED TO FACILITIES"}},
+    {"name": "Do not remove",      "spec": {"type": "brand",    "title": "DO NOT REMOVE", "sub": "ASK RECEPTION"}},
+    {"name": "Fragile",            "spec": {"type": "brand",    "title": "FRAGILE", "sub": "HANDLE WITH CARE"}},
+    {"name": "Checked on",         "spec": {"type": "text",     "title": "CHECKED", "sub": "2026-12-02 · initials"}}
+  ],
+  "IT management": [
+    {"name": "Asset tag",          "spec": {"type": "asset",    "tag": "", "name": "", "role": ""}},
+    {"name": "Hostname + IP",      "spec": {"type": "text",     "title": "srv-01", "sub": "192.168.1.50"}},
+    {"name": "Network cable",      "spec": {"type": "cable",    "text": "LAN", "note": "SW01 / P12"}},
+    {"name": "Power cable",        "spec": {"type": "cable",    "text": "PWR", "note": "srv-01"}},
+    {"name": "Switch port",        "spec": {"type": "cable",    "text": "P12", "note": "VLAN 20"}},
+    {"name": "Patch panel",        "spec": {"type": "text",     "title": "A-12", "sub": "Office 2 · wall left"}},
+    {"name": "Rack unit",          "spec": {"type": "property", "title": "RACK A · U12", "sub": "SW01"}},
+    {"name": "Admin page (QR)",    "spec": {"type": "qr",       "data": "https://192.168.1.1", "title": "ROUTER", "sub": "192.168.1.1"}},
+    {"name": "IT support (QR)",    "spec": {"type": "qr",       "data": "mailto:support@example.com", "title": "IT SUPPORT", "sub": "Scan to report a problem"}},
+    {"name": "Backup disk",        "spec": {"type": "text",     "title": "BACKUP 01", "sub": "Weekly · swap on Monday"}},
+    {"name": "Power adapter",      "spec": {"type": "text",     "title": "PSU laptop-01", "sub": "19.5 V · 3.33 A"}},
+    {"name": "Warranty",           "spec": {"type": "text",     "title": "WARRANTY", "sub": "Until 2028-12"}},
+    {"name": "Do not power off",   "spec": {"type": "brand",    "title": "DO NOT POWER OFF", "sub": "CRITICAL SYSTEM"}},
+    {"name": "Do not unplug",      "spec": {"type": "brand",    "title": "DO NOT UNPLUG", "sub": "NETWORK UPLINK"}},
+    {"name": "Wiped",              "spec": {"type": "brand",    "title": "DISK WIPED", "sub": "2026-12-02"}},
+    {"name": "Defective",          "spec": {"type": "brand",    "title": "DEFECTIVE", "sub": "DO NOT USE"}}
+  ],
+  "Shop": [
+    {"name": "Product + price + EAN", "spec": {"type": "product", "name": "Product name", "price": "€ 4,95", "ean": "4006381333931"}},
+    {"name": "Barcode only",       "spec": {"type": "product",  "name": "", "price": "", "ean": "4006381333931"}},
+    {"name": "Price tag",          "spec": {"type": "product",  "name": "Product name", "price": "€ 4,95", "ean": ""}},
+    {"name": "Sale",               "spec": {"type": "brand",    "title": "SALE", "sub": "-20%"}},
+    {"name": "New",                "spec": {"type": "brand",    "title": "NEW", "sub": "JUST ARRIVED"}},
+    {"name": "Shelf location",     "spec": {"type": "text",     "title": "A-03-2", "sub": "Aisle A · Rack 3 · Shelf 2"}},
+    {"name": "Size",               "spec": {"type": "text",     "title": "SIZE M", "sub": ""}},
+    {"name": "Best before",        "spec": {"type": "text",     "title": "BEST BEFORE", "sub": "2027-06-30"}},
+    {"name": "Product page (QR)",  "spec": {"type": "qr",       "data": "https://example.com/product", "title": "MORE INFO", "sub": "Scan for details"}}
+  ]
+}
