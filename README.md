@@ -1,21 +1,45 @@
-# NIIMBOT D110 – TBA labels
+# TBA Label Studio
 
-Everything needed to design and print The Black Agency's labels on a NIIMBOT D110
-from this machine, without the NIIMBOT phone app.
+Design and print labels on a NIIMBOT D110 from Ubuntu, without the NIIMBOT phone app:
+asset tags, cable flags, office and shop labels, QR codes and EAN barcodes.
 
 ![label sheet](docs/preview.png)
 
-## Install
+## Install the app
+Download `tba-label-studio_1.0.0_all.deb` from the
+[latest release](https://github.com/WezzSide/tba-asset-studio/releases/latest), then:
+```bash
+sudo apt install ./tba-label-studio_1.0.0_all.deb
+```
+Needs Ubuntu 24.04 or newer (GTK 4.12, libadwaita 1.5). This installs **TBA Label Studio**
+in the app menu (`tba-label-studio`) and the browser version (`tba-label-studio-web`).
+It starts with two example labels and no printer; your labels and printer setting live in
+`~/.config/tba-label-studio/labels.json`.
+
+## Connect the printer
+1. Switch the D110 on and close the NIIMBOT app on your phone (the printer serves one
+   device at a time).
+2. In the studio press **Printer**, then **Scan**, pick the entry marked "use this one"
+   and save. No pairing is needed.
+
+Bluetooth is the tested connection. USB (`/dev/ttyACM0`, needs the `dialout` group and a
+data cable) is supported by the driver but has not been tested on a real printer.
+If printing fails, see [docs/d110.md](docs/d110.md).
+
+## Work from a checkout
 ```bash
 ./setup.sh        # user-space only, no sudo, safe to re-run
 ```
+This also adds a launcher to your app menu that starts the checkout; it takes priority
+over the installed package's launcher. A checkout keeps its labels in its own
+`labels.json`, separate from the installed app's.
 
 | Piece | What | Where |
 |---|---|---|
 | `niimprint` + `pyserial` | Python driver (Bluetooth RFCOMM + USB serial) | `.venv/` |
 | `pillow`, `qrcode` | Label rendering | `.venv/` |
 | `@mmote/niimblue-node` | `niimblue-cli` (BLE/serial CLI, alternative driver) | npm global |
-| `tba_labels.py` + `labels.json` | TBA label generator/printer | here |
+| `tba_labels.py` + `labels.json` | Label generator/printer | here |
 | `studio.py` + `templates.json` | Label studio engine and browser server | here |
 | `app.py` / `studio.html` | Desktop and browser interface | here |
 | `packaging/` | Icon, launcher and `.deb` build script | here |
@@ -39,16 +63,18 @@ EAN-13/EAN-8 barcode (12-digit UPC-A is accepted too); a wrong check digit is re
 **QR code** type takes a link, a Wi-Fi code or any short text.
 
 The printer address lives under `"printer"` in `labels.json`. The next free ID only looks
-at labels saved here, not at the Obsidian vault: check the vault before issuing an ID.
+at labels saved in the studio: if you also issue IDs elsewhere, check there first.
 
-## Install on another machine
+## Build the package
 ```bash
 packaging/build-deb.sh                      # -> dist/tba-label-studio_1.0.0_all.deb
-sudo apt install ./tba-label-studio_1.0.0_all.deb     # on the other machine
 ```
-The package installs the app (`tba-label-studio`) and the browser version
-(`tba-label-studio-web`). It starts with the example labels and no printer; each user's
-labels live in `~/.config/tba-label-studio/labels.json`.
+
+## Limits in 1.0
+- Labels are 40 × 12 mm. Another roll size means editing `label_mm` in `labels.json`;
+  there is no setting for it in the app.
+- EAN bars are 0.25 mm wide, slightly under the official minimum. Scan a printed label
+  before printing a batch.
 
 ## Tests
 ```bash
